@@ -3,6 +3,7 @@
 #include "log.h"
 #include "tools.h"
 #include "tokenizer.h"
+#include "parser.h"
 
 int main()
 {
@@ -14,11 +15,11 @@ int main()
 
     tokens_t code_tokens = TokenizeCodeText(text_buffer, text_len);
 
-    for (size_t i = 0; i < code_tokens.num_of_tokens; i++)
-    {
-        GraphDumpSyntaxTree(&code_tokens.tokens_arr[i]);
-    }
+    syntax_node_t* root = SyntaxAnalyzer(&code_tokens);
 
+    GraphDumpSyntaxTree(root);
+
+    DestroySyntaxTokenTree(&code_tokens);
     DestroyFileDataStruct(&input_file);
     ENDLOG()
     return 0;

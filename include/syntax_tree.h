@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <assert.h>
 #include <math.h>
 #include <tools.h>
@@ -31,7 +32,8 @@ enum type_of_op
     BEGIN = 9,           // "begin"
     END = 10,            // "end"
     SEMICOLON = 11,      // ';'
-    END_OF_PROGRAMM = 12 // '$'
+    END_OF_PROG = 12, // '$'
+    OPERATOR = 13
 };
 
 extern const char* op_name_string[];
@@ -57,8 +59,31 @@ struct syntax_node_t
     syntax_node_t* right;
 };
 
+struct tokenizer_context_t
+{
+    syntax_node_t* tokens_arr;
+    size_t current_token_id;
+    const char* code_text;
+    size_t pos;
+    const size_t buffer_size;
+};
+
+struct tokens_t
+{
+    syntax_node_t* tokens_arr;
+    size_t num_of_tokens;
+    syntax_node_t* root;
+};
+
 int DumpSyntaxNode( syntax_node_t* node, size_t rank, FILE* file );
 void GraphDumpSyntaxTree( syntax_node_t* root );
+
+syntax_node_t* NewSyntaxNode( type_t new_node_type, arg_value new_value,
+                              syntax_node_t* new_left, syntax_node_t* new_right );
+
+void DestroySyntaxTokenTree( tokens_t* tokens );
+void DeleteSyntaxNode( syntax_node_t* node, uintptr_t first, uintptr_t last );
+
 
 
 #endif

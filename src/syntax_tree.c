@@ -14,50 +14,64 @@ const char* op_name_string[] =
     [BEGIN] = "begin",
     [END]   = "end",
     [SEMICOLON] = ";",
-    [END_OF_PROGRAMM] = "$"
+    [END_OF_PROG] = "$",
+    [OPERATOR] = "OP"
 };
 
+syntax_node_t* NewSyntaxNode( type_t new_node_type, arg_value new_value, syntax_node_t* new_left, syntax_node_t* new_right )
+{
+    syntax_node_t* new_node = (syntax_node_t*) calloc(1, sizeof(syntax_node_t));
+    assert(new_node);
 
-// syntax_node_t* NewSyntaxNode( type_t new_node_type, arg_value new_value,
-//                               syntax_node_t* new_left, syntax_node_t* new_right )
-// {
-//     syntax_node_t* new_node = (syntax_node_t*) calloc(1, sizeof(syntax_node_t));
-//     assert(new_node);
-//
-//     new_node->node_type = new_node_type;
-//
-//     switch (new_node_type)
-//     {
-//         case OP:
-//             new_node->arg.op = new_value.op;
-//             break;
-//         case VAR:
-//             new_node->arg.var = new_value.var;
-//             break;
-//         case CNST:
-//             new_node->arg.cnst = new_value.cnst;
-//             break;
-//         default:
-//             fprintf(stderr, "wtf, incorrect type of node arg\n");
-//             assert(0);
-//     }
-//
-//     new_node->left  = new_left;
-//     new_node->right = new_right;
-//
-//     return new_node;
-// }
-//
-// syntax_node_t* CopySyntaxTree( syntax_node_t* node )
-// {
-//     if (node == NULL)
-//         return NULL;
-//
-//     syntax_node_t* copy_node  = NewSyntaxNode(node->node_type, node->arg,
-//                               CopySyntaxTree(node->left), CopySyntaxTree(node->right));
-//
-//     return copy_node;
-// }
+    new_node->node_type = new_node_type;
+
+    switch (new_node_type)
+    {
+        case OP:
+            new_node->arg.op = new_value.op;
+            break;
+        case VAR:
+            new_node->arg.var = new_value.var;
+            break;
+        case CNST:
+            new_node->arg.cnst = new_value.cnst;
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    new_node->left  = new_left;
+    new_node->right = new_right;
+
+    return new_node;
+}
+
+void DestroySyntaxTokenTree( tokens_t* tokens )
+{
+    assert(tokens);
+    assert(tokens->tokens_arr);
+
+    uintptr_t first_arr_address = (uintptr_t)tokens->tokens_arr;
+    uintptr_t last_arr_address = (uintptr_t)first_arr_address +
+                                 tokens->num_of_tokens * sizeof(syntax_node_t);
+
+    DeleteSyntaxNode(tokens->root, first_arr_address, last_arr_address);
+    free(tokens->tokens_arr);
+}
+
+void DeleteSyntaxNode( syntax_node_t* node, uintptr_t first, uintptr_t last )
+{
+    assert(node);
+
+    if (node->left != NULL)
+        DeleteSyntaxNode(node->left, first, last);
+    if (node->right != NULL)
+        DeleteSyntaxNode(node->right, first, last);
+
+    if ((uintptr_t)node < first || (uintptr_t)node > last)
+        free(node);
+}
 
 void GraphDumpSyntaxTree( syntax_node_t* root )
 {
@@ -107,10 +121,15 @@ int DumpSyntaxNode( syntax_node_t* node, size_t rank, FILE* file )
     switch (node->node_type)
     {
         case OP:
-            fprintf(file,
-            "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n"
-            " label = \"%s\nleft: 0x%p\nright: 0x%p\"]; }\n",
-            rank, (size_t)node, op_name_string[node->arg.op], node->left, node->right);
+            if (node->arg.op == OPERATOR)
+                fprintf(file, "{ rank = %zu node%zu [shape = pentagon; style = filled; fillcolor = \"#CFBAF0\"; color = \"#D0BBF1\";\n", rank, (size_t)node);
+            else if (node->arg.op == END_OF_PROG)
+                fprintf(file, "{ rank = %zu node%zu [shape = star; style = filled; fillcolor = \"#B0C2F2\"; color = \"#B1C3F3\";\n", rank, (size_t)node);
+            else
+                fprintf(file, "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n", rank, (size_t)node);
+
+            fprintf(file, " label = \"%s\nleft: %p\nright: %p\"]; }\n", op_name_string[node->arg.op], node->left, node->right);
+
             break;
         case VAR:
             fprintf(file,
@@ -136,131 +155,4 @@ int DumpSyntaxNode( syntax_node_t* node, size_t rank, FILE* file )
 
     return 1;
 }
-
-// void MakeOneVarExprTree( syntax_node_t** node, var_name var,
-//                          double* var_arr, size_t var_arr_size )
-// {
-//     assert(node);
-//     assert(*node);
-//     assert(var_arr);
-//
-//     if ((*node)->left  != NULL)
-//         MakeOneVarExprTree(&((*node)->left),  var, var_arr, var_arr_size);
-//     if ((*node)->right != NULL)
-//         MakeOneVarExprTree(&((*node)->right), var, var_arr, var_arr_size);
-//
-//     if ((*node)->node_type == VAR && (*node)->arg.var != var)
-//     {
-//         if ((*node)->arg.var >= var_arr_size)
-//         {
-//             fprintf(stderr, "incorrect variable\n");
-//             assert(0);
-//         }
-//         else
-//         {
-//             syntax_node_t* temp = _CNST(var_arr[(*node)->arg.var]);
-//             DeleteExprNode(*node);
-//             *node = temp;
-//         }
-//     }
-// }
-
-// double CalcExprTree( syntax_node_t* node, double* var_arr, size_t var_arr_size )
-// {
-//     assert(node);
-//
-//     double val_left = NAN;
-//     double val_right = NAN;
-//
-//     if (node->left != NULL)
-//         val_left  = CalcExprTree(node->left, var_arr, var_arr_size);
-//     if (node->right != NULL)
-//         val_right = CalcExprTree(node->right, var_arr, var_arr_size);
-//
-//     switch (node->node_type)
-//     {
-//         case CNST:
-//             ON_LOG(LOG("%lg", node->arg.cnst))
-//             return node->arg.cnst;
-//
-//         case VAR:
-//             if (node->arg.var >= var_arr_size)
-//             {
-//                 fprintf(stderr, "incorrect variable\n");
-//                 assert(0);
-//             }
-//             ON_LOG(LOG("%lg", var_arr[node->arg.var]))
-//             return var_arr[node->arg.var];
-//
-//         case OP:
-//             switch (node->arg.op)
-//             {
-//                 case ADD:
-//                     return val_left + val_right;
-//                 case SUB:
-//                     return val_left - val_right;
-//                 case MUL:
-//                     return val_left * val_right;
-//                 case DIV:
-//                     return val_left / val_right;
-//                 case POW:
-//                     return pow(val_left, val_right);
-//                 case LOG:
-//                     return log(val_right) / log(val_left);
-//                 default:
-//                     fprintf(stderr, "incorrect operation\n");
-//                     assert(0);
-//             }
-//         case UOP:
-//             switch (node->arg.uop)
-//             {
-//                 case SIN:
-//                     return sin(val_right);
-//                 case COS:
-//                     return cos(val_right);
-//                 case TG:
-//                     return tan(val_right);
-//                 case CTG:
-//                     return 1 / tan(val_right);
-//                 case ARCSIN:
-//                     return asin(val_right);
-//                 case ARCCOS:
-//                     return acos(val_right);
-//                 case ARCTG:
-//                     return atan(val_right);
-//                 case ARCCTG:
-//                     return M_PI / 2 - asin(val_right);
-//                 case LN:
-//                     return log(val_right);
-//                 default:
-//                     fprintf(stderr, "incorrect unary operation\n");
-//                     assert(0);
-//             }
-//         default:
-//             fprintf(stderr, "wtf, incorrect type of node arg\n");
-//             assert(0);
-//     }
-//
-//     fprintf(stderr, "something gone wrong\n");
-//     return NAN;
-// }
-
-// void DeleteSyntaxTree( syntax_node_t* root )
-// {
-//     assert(node);
-//     DeleteExprNode(root);
-// }
-//
-// void DeleteSyntaxNode( syntax_node_t* node )
-// {
-//     assert(node);
-//
-//     if (node->left != NULL)
-//         DeleteExprNode(node->left);
-//     if (node->right != NULL)
-//         DeleteExprNode(node->right);
-//     free(node);
-// }
-
-
 
