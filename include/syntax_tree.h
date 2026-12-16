@@ -32,9 +32,11 @@ enum type_of_op
     BEGIN = 9,           // "begin"
     END = 10,            // "end"
     SEMICOLON = 11,      // ';'
-    END_OF_PROG = 12, // '$'
-    OPERATOR = 13
+    END_OF_PROG = 12,    // '$'
+    OPERATOR = 13        //  ???
 };
+
+#define NUMBER_OF_OPERATORS 14
 
 extern const char* op_name_string[];
 

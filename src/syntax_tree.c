@@ -18,6 +18,7 @@ const char* op_name_string[] =
     [OPERATOR] = "OP"
 };
 
+
 syntax_node_t* NewSyntaxNode( type_t new_node_type, arg_value new_value, syntax_node_t* new_left, syntax_node_t* new_right )
 {
     syntax_node_t* new_node = (syntax_node_t*) calloc(1, sizeof(syntax_node_t));

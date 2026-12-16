@@ -21,10 +21,10 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
     {
         if (isspace(context.code_text[context.pos]))
             context.pos++;
+        else if (CheckOpLetterKeyWords(&context))
+                continue;
         else if (IsAlphaOrUnderscore(context.code_text[context.pos]))
         {
-            if (CheckOpLetterKeyWords(&context))
-                continue;
             if (CheckVarName(&context))
                 continue;
         }
@@ -41,84 +41,6 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
             context.tokens_arr[context.current_token_id].arg.cnst = number;
             context.current_token_id++;
             continue;
-        }
-        else if (context.code_text[context.pos] == '+')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = ADD;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-        else if (context.code_text[context.pos] == '-')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = SUB;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == '*')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = MUL;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == '/')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = DIV;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == '=')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = ASSIGN;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == '(')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = LB;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == ')')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = RB;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == ';')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = SEMICOLON;
-            context.current_token_id++;
-            context.pos++;
-            continue;
-        }
-
-        else if (context.code_text[context.pos] == '$')
-        {
-            context.tokens_arr[context.current_token_id].node_type = OP;
-            context.tokens_arr[context.current_token_id].arg.op = END_OF_PROG;
-            context.current_token_id++;
-            context.pos++;
         }
         else
         {
@@ -137,48 +59,20 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
 
 int CheckOpLetterKeyWords( tokenizer_context_t* context )
 {
-    if (context->pos + strlen("if") < context->buffer_size)
+    for (size_t op_id = 0; op_id < NUMBER_OF_OPERATORS; op_id++)
     {
-        if (strncmp(&(context->code_text[context->pos]), "if", strlen("if")) == 0)
+        size_t op_id_name_len = strlen(op_name_string[op_id]);
+
+        if (context->pos + op_id_name_len < context->buffer_size)
         {
-            context->tokens_arr[context->current_token_id].node_type = OP;
-            context->tokens_arr[context->current_token_id].arg.op = IF;
-            context->current_token_id++;
-            context->pos += strlen("if");
-            return 1;
-        }
-    }
-    if (context->pos + strlen("while") < context->buffer_size)
-    {
-        if (strncmp(&(context->code_text[context->pos]), "while", strlen("while")) == 0)
-        {
-            context->tokens_arr[context->current_token_id].node_type = OP;
-            context->tokens_arr[context->current_token_id].arg.op = WHILE;
-            context->current_token_id++;
-            context->pos += strlen("while");
-            return 1;
-        }
-    }
-    if (context->pos + strlen("begin") < context->buffer_size)
-    {
-        if (strncmp(&(context->code_text[context->pos]), "begin", strlen("begin")) == 0)
-        {
-            context->tokens_arr[context->current_token_id].node_type = OP;
-            context->tokens_arr[context->current_token_id].arg.op = BEGIN;
-            context->current_token_id++;
-            context->pos += strlen("begin");
-            return 1;
-        }
-    }
-    if (context->pos + strlen("begin") < context->buffer_size)
-    {
-        if (strncmp(&(context->code_text[context->pos]), "end", strlen("end")) == 0)
-        {
+            if (strncmp(&(context->code_text[context->pos]), op_name_string[op_id], op_id_name_len) == 0)
+            {
                 context->tokens_arr[context->current_token_id].node_type = OP;
-                context->tokens_arr[context->current_token_id].arg.op = END;
+                context->tokens_arr[context->current_token_id].arg.op = (type_of_op)op_id;
                 context->current_token_id++;
-                context->pos += strlen("end");
+                context->pos += op_id_name_len;
                 return 1;
+            }
         }
     }
 
