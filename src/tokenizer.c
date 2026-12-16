@@ -39,7 +39,6 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
             }
             context.tokens_arr[context.current_token_id].node_type = CNST;
             context.tokens_arr[context.current_token_id].arg.cnst = number;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             continue;
         }
@@ -47,7 +46,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = ADD;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -56,7 +54,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = SUB;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -66,7 +63,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = MUL;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -76,7 +72,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = DIV;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -86,7 +81,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = ASSIGN;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -96,7 +90,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = LB;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -106,7 +99,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = RB;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -116,7 +108,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = SEMICOLON;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
             continue;
@@ -126,7 +117,6 @@ GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
         {
             context.tokens_arr[context.current_token_id].node_type = OP;
             context.tokens_arr[context.current_token_id].arg.op = END_OF_PROG;
-GraphDumpSyntaxTree(&context.tokens_arr[context.current_token_id]);
             context.current_token_id++;
             context.pos++;
         }
@@ -153,7 +143,6 @@ int CheckOpLetterKeyWords( tokenizer_context_t* context )
         {
             context->tokens_arr[context->current_token_id].node_type = OP;
             context->tokens_arr[context->current_token_id].arg.op = IF;
-GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
             context->current_token_id++;
             context->pos += strlen("if");
             return 1;
@@ -165,7 +154,6 @@ GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
         {
             context->tokens_arr[context->current_token_id].node_type = OP;
             context->tokens_arr[context->current_token_id].arg.op = WHILE;
-GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
             context->current_token_id++;
             context->pos += strlen("while");
             return 1;
@@ -177,7 +165,6 @@ GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
         {
             context->tokens_arr[context->current_token_id].node_type = OP;
             context->tokens_arr[context->current_token_id].arg.op = BEGIN;
-GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
             context->current_token_id++;
             context->pos += strlen("begin");
             return 1;
@@ -189,7 +176,6 @@ GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
         {
                 context->tokens_arr[context->current_token_id].node_type = OP;
                 context->tokens_arr[context->current_token_id].arg.op = END;
-GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
                 context->current_token_id++;
                 context->pos += strlen("end");
                 return 1;
@@ -212,9 +198,11 @@ int CheckVarName( tokenizer_context_t* context )
         name_buffer[i++] = context->code_text[context->pos++];
     }
 
+
+
     context->tokens_arr[context->current_token_id].node_type = VAR;
     strcpy(context->tokens_arr[context->current_token_id].arg.var.var_name, name_buffer);
-GraphDumpSyntaxTree(&context->tokens_arr[context->current_token_id]);
+    context->tokens_arr[context->current_token_id].arg.var.var_index = TryFindVarName(name_buffer);
     context->current_token_id++;
 
     return 1;

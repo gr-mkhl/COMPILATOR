@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <string.h>
 #include "syntax_tree.h"
+#include "names_table.h"
 #include "tools.h"
 
 
