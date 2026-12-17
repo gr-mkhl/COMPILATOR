@@ -3,6 +3,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include <assert.h>
 
 #define TABLE_INIT_CAPACITY 10
@@ -23,6 +24,7 @@ struct table_t
 extern table_t names_table;
 
 void InitNamesTable();
+void DumpVarNameTable();
 size_t AddNewVarName( const char* var_name );
 size_t TryFindVarName( const char* var_name );
 

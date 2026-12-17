@@ -92,8 +92,6 @@ int CheckVarName( tokenizer_context_t* context )
         name_buffer[i++] = context->code_text[context->pos++];
     }
 
-
-
     context->tokens_arr[context->current_token_id].node_type = VAR;
     strcpy(context->tokens_arr[context->current_token_id].arg.var.var_name, name_buffer);
     context->tokens_arr[context->current_token_id].arg.var.var_index = TryFindVarName(name_buffer);

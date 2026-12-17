@@ -45,5 +45,11 @@ size_t AddNewVarName( const char* var_name )
     return names_table.var_names_arr[names_table.table_size - 1].ram_ip;
 }
 
-
+void DumpVarNameTable()
+{
+    for (size_t i = 0; i < names_table.table_size; i++)
+    {
+        printf("[%zu] -> name:<%s> ram_ip:%zu\n", i, names_table.var_names_arr[i].var_name, names_table.var_names_arr[i].ram_ip);
+    }
+}
 
