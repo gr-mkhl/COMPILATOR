@@ -20,28 +20,29 @@ enum type_t
 
 enum type_of_op
 {
-    ADD  = 0,            // '+'
-    SUB  = 1,            // '-'
-    MUL  = 2,            // '*'
-    DIV  = 3,            // '\'
-    ASSIGN = 4,          // '='
-    LB = 5,              // '('
-    RB = 6,              // ')'
-    IF = 7,              // "if"
-    WHILE = 8,           // "while"
-    BEGIN = 9,           // "begin"
-    END = 10,            // "end"
-    SEMICOLON = 11,      // ';'
-    END_OF_PROG = 12,    // '$'
-    OPERATOR = 13,       //  <not terminal>
-    OP_MORE  = 14,       // '>'
-    OP_LESS  = 15,       // '<'
-    OP_EQUAL = 16,       // '~'
-    OP_SQRT  = 17,       // "sqrt"
-    OP_OUT   = 18        // "print"
+    ADD   = 0,            // '+'
+    SUB   = 1,            // '-'
+    MUL   = 2,            // '*'
+    DIV   = 3,            // '\'
+    ASSIGN  = 4,          // '='
+    LB  = 5,              // '('
+    RB  = 6,              // ')'
+    IF  = 7,              // "if"
+    WHILE  = 8,           // "while"
+    BEGIN  = 9,           // "begin"
+    END  = 10,            // "end"
+    SEMICOLON  = 11,      // ';'
+    END_OF_PROG  = 12,    // '$'
+    OPERATOR  = 13,       //  <not terminal>
+    OP_MORE   = 14,       // '>'
+    OP_LESS   = 15,       // '<'
+    OP_EQUAL  = 16,       // '~'
+    OP_SQRT   = 17,       // "sqrt"
+    OP_OUT    = 18,       // "print"
+    OP_NEQUAL = 19        // '!'
 };
 
-#define NUMBER_OF_OPERATORS 19
+#define NUMBER_OF_OPERATORS 20
 
 extern const char* op_name_string[];
 

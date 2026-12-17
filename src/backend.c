@@ -137,14 +137,32 @@ void TranslateNodeToAsm( syntax_node_t* node, size_t* next_label )
                     TranslateNodeToAsm(node->left, next_label);
                     TranslateNodeToAsm(node->right, next_label);
                     ASM("JNE : not_equal_%zu     ; start comparison\n", current_label);
-                    ASM("PUSH 1\n                ; 1 - if equal");
+                    ASM("PUSH 1                  ; 1 - if equal\n");
 
                     ASM("PUSH 0\n");
                     ASM("PUSH 0\n");
                     ASM("JE : exit_equal_%zu\n", current_label);
                     ASM(": not_equal_%zu\n", current_label);
-                    ASM("PUSH 0\n                ; 0 - if not equal\n");
-                    ASM(": exit_equal_%zu\n      ; end comparison", current_label);
+                    ASM("PUSH 0                  ; 0 - if not equal\n");
+                    ASM(": exit_equal_%zu        ; end comparison\n", current_label);
+                    (*next_label)++;
+                    break;
+                }
+                case OP_NEQUAL:
+                {
+                    size_t current_label = *next_label;
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    TranslateNodeToAsm(node->right, next_label);
+                    ASM("JE : not_not_equal_%zu     ; start comparison\n", current_label);
+                    ASM("PUSH 1                     ; 1 - if not equal\n");
+
+                    ASM("PUSH 0\n");
+                    ASM("PUSH 0\n");
+                    ASM("JE : exit_nequal_%zu\n", current_label);
+                    ASM(": not_not_equal_%zu\n", current_label);
+                    ASM("PUSH 0                  ; 0 - if equal\n");
+                    ASM(": exit_nequal_%zu       ; end comparison\n", current_label);
                     (*next_label)++;
                     break;
                 }

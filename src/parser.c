@@ -144,9 +144,10 @@ syntax_node_t* GetComparison( syntax_node_t* tokens_arr, size_t* pos )
 
     syntax_node_t* val = GetExpression(tokens_arr, pos);
 
-    while ((tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_MORE) ||
-           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_LESS) ||
-           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_EQUAL))
+    while ((tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_MORE)  ||
+           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_LESS)  ||
+           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_EQUAL) ||
+           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_NEQUAL))
     {
         syntax_node_t* op = &tokens_arr[*pos];
         (*pos)++;

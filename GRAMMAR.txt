@@ -7,7 +7,7 @@ OPERATOR   ::= { IF | WHILE | ASSIGNMENT | PRINT }
 IF         ::= "if" COMPARISON "begin" OPERATOR* "end"
 WHILE      ::= "while" COMPARISON "begin" OPERATOR* "end"
 PRINT      ::= "print" COMPARISON
-COMPARISON ::= EXPRESSION { ['>', '<', '~'] EXPRESSION }*
+COMPARISON ::= EXPRESSION { ['>', '<', '~', '!'] EXPRESSION }*
 ASSIGNMENT ::= VARIABLE '=' COMPARISON ';'
 EXPRESSION ::= TERM { ['+', '-'] TERM }*
 TERM       ::= FACTOR { ['*', '/'] FACTOR }*
