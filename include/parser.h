@@ -15,6 +15,7 @@ syntax_node_t* GetGrammar( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* GetOperator( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* GetIfOrWhile( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* TryGetAssignment( syntax_node_t* tokens_arr, size_t* pos );
+syntax_node_t* GetComparison( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* GetExpression( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* GetTerm( syntax_node_t* tokens_arr, size_t* pos );
 syntax_node_t* GetFactor( syntax_node_t* tokens_arr, size_t* pos );

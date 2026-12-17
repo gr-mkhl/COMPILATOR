@@ -2,14 +2,15 @@ gr-mkhl language grammar (C-like language)
 
 ==================================================================================================
 
-GRAMMAR    ::= OPERATOR+ '$'
+GRAMMAR    ::= OPERATOR+ "finish"
 OPERATOR   ::= {IF | WHILE | ASSIGNMENT}
-IF         ::= "if"    EXPRESSION "begin" OPERATOR* "end"
-WHILE      ::= "while" EXPRESSION "begin" OPERATOR* "end"
-ASSIGNMENT ::= VARIABLE '=' EXPRESSION ';'
+IF         ::= "if" COMPARISON "begin" OPERATOR* "end"
+WHILE      ::= "while" COMPARISON "begin" OPERATOR* "end"
+COMPARISON ::= EXPRESSION {['>', '<', '~'] EXPRESSION}*
+ASSIGNMENT ::= VARIABLE '=' COMPARISON ';'
 EXPRESSION ::= TERM {['+', '-'] TERM}*
 TERM       ::= FACTOR {['*', '/'] FACTOR}*
-FACTOR     ::= '(' EXPRESSION ')' | VARIABLE | NUMBER
+FACTOR     ::= '(' COMPARISON ')' | VARIABLE | NUMBER
 VARIABLE   ::= ['A' - 'Z' | 'a' - 'z' | '_']['A' - 'Z' | 'a' - 'z' | '_' | '0' - '9']*  \\max len 20
 NUMBER     ::= [0-9]+
 

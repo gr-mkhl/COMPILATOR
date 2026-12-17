@@ -73,7 +73,7 @@ syntax_node_t* GetIfOrWhile( syntax_node_t* tokens_arr, size_t* pos )
 
     syntax_node_t* val = &tokens_arr[*pos - 1];
 
-    val->left = GetExpression(tokens_arr, pos);
+    val->left = GetComparison(tokens_arr, pos);
 
     if (tokens_arr[*pos].node_type == OP &&
         tokens_arr[*pos].arg.op == BEGIN)
@@ -118,7 +118,7 @@ syntax_node_t* TryGetAssignment( syntax_node_t* tokens_arr, size_t* pos )
     else
         SyntaxError(pos);
 
-    val->right = GetExpression(tokens_arr, pos);
+    val->right = GetComparison(tokens_arr, pos);
 
     if (tokens_arr[*pos].node_type == OP &&
         tokens_arr[*pos].arg.op == SEMICOLON)
@@ -127,6 +127,29 @@ syntax_node_t* TryGetAssignment( syntax_node_t* tokens_arr, size_t* pos )
     }
     else
        SyntaxError(pos);
+
+    return val;
+}
+
+syntax_node_t* GetComparison( syntax_node_t* tokens_arr, size_t* pos )
+{
+    assert(tokens_arr);
+
+    syntax_node_t* val = GetExpression(tokens_arr, pos);
+
+    while ((tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_MORE) ||
+           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_LESS) ||
+           (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_EQUAL))
+    {
+        syntax_node_t* op = &tokens_arr[*pos];
+        (*pos)++;
+
+        syntax_node_t* val2 = GetExpression(tokens_arr, pos);
+
+        op->left = val;
+        op->right = val2;
+        val = op;
+    }
 
     return val;
 }
@@ -184,7 +207,7 @@ syntax_node_t* GetFactor( syntax_node_t* tokens_arr, size_t* pos )
     if (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == LB)
     {
         (*pos)++;
-        val = GetExpression(tokens_arr, pos);
+        val = GetComparison(tokens_arr, pos);
         assert(tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == RB);
         (*pos)++;
     }

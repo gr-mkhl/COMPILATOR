@@ -19,7 +19,6 @@ void TranslateNodeToAsm( syntax_node_t* node, size_t* next_label )
 {
     if (node == NULL)
         return;
-
     switch (node->node_type)
     {
         case CNST:
@@ -68,15 +67,67 @@ void TranslateNodeToAsm( syntax_node_t* node, size_t* next_label )
 
                 case IF:
                 {
-                    char label_name[20] = {};
-
-                    sprintf(label_name, "if_label_%zu", *next_label);
+                    size_t current_label = *next_label;
                     TranslateNodeToAsm(node->left, next_label);
                     ASM("PUSH 0\n");
-                    ASM("JA : %s\n", label_name);
+                    ASM("JBE : if_not_%zu\n", current_label);
                     (*next_label)++;
                     TranslateNodeToAsm(node->right, next_label);
-                    ASM(": %s\n", label_name);
+                    ASM(": if_not_%zu\n", current_label);
+                    break;
+                }
+                case OP_MORE:
+                {
+                    size_t current_label = *next_label;
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    TranslateNodeToAsm(node->right, next_label);
+                    ASM("JBE : not_more_%zu      ; start comparison\n", current_label);
+                    ASM("PUSH 1                  ; 1 - if more\n");
+
+                    ASM("PUSH 0\n");
+                    ASM("PUSH 0\n");
+                    ASM("JE : exit_more_%zu\n", current_label);
+                    ASM(": not_more_%zu\n", current_label);
+                    ASM("PUSH 0                  ; 0 - if not more\n");
+                    ASM(": exit_more_%zu         ; end comparison\n", current_label);
+                    (*next_label)++;
+                    break;
+                }
+                case OP_LESS:
+                {
+                    size_t current_label = *next_label;
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    TranslateNodeToAsm(node->right, next_label);
+                    ASM("JAE : not_less_%zu      ; start_comparison\n", current_label);
+                    ASM("PUSH 1                  ; 1 - if less\n");
+
+                    ASM("PUSH 0\n");
+                    ASM("PUSH 0\n");
+                    ASM("JE : exit_less_%zu\n", current_label);
+                    ASM(": not_less_%zu\n", current_label);
+                    ASM("PUSH 0                  ; 0 - if not less\n");
+                    ASM(": exit_less_%zu         ; end_comparison\n", current_label);
+                    (*next_label)++;
+                    break;
+                }
+                case OP_EQUAL:
+                {
+                    size_t current_label = *next_label;
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    TranslateNodeToAsm(node->right, next_label);
+                    ASM("JNE : not_equal_%zu     ; start comparison\n", current_label);
+                    ASM("PUSH 1\n                ; 1 - if equal");
+
+                    ASM("PUSH 0\n");
+                    ASM("PUSH 0\n");
+                    ASM("JE : exit_equal_%zu\n", current_label);
+                    ASM(": not_equal_%zu\n", current_label);
+                    ASM("PUSH 0\n                ; 0 - if not equal\n");
+                    ASM(": exit_equal_%zu\n      ; end comparison", current_label);
+                    (*next_label)++;
                     break;
                 }
                 case END_OF_PROG:

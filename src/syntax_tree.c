@@ -14,8 +14,11 @@ const char* op_name_string[] =
     [BEGIN] = "begin",
     [END]   = "end",
     [SEMICOLON] = ";",
-    [END_OF_PROG] = "$",
-    [OPERATOR] = "OP"
+    [END_OF_PROG] = "finish",
+    [OPERATOR] = "OP",
+    [OP_MORE]  = ">",
+    [OP_LESS]  = "<",
+    [OP_EQUAL] = "~"
 };
 
 
@@ -126,8 +129,11 @@ int DumpSyntaxNode( syntax_node_t* node, size_t rank, FILE* file )
                 fprintf(file, "{ rank = %zu node%zu [shape = pentagon; style = filled; fillcolor = \"#CFBAF0\"; color = \"#D0BBF1\";\n", rank, (size_t)node);
             else if (node->arg.op == END_OF_PROG)
                 fprintf(file, "{ rank = %zu node%zu [shape = star; style = filled; fillcolor = \"#B0C2F2\"; color = \"#B1C3F3\";\n", rank, (size_t)node);
+            else if (node->arg.op == OP_MORE || node->arg.op == OP_LESS || node->arg.op == OP_EQUAL)
+                fprintf(file, "{ rank = %zu node%zu [shape = diamond; style = filled; fillcolor = \"#FEED8B\"; color = \"#FFEE8C\";\n", rank, (size_t)node);
             else
                 fprintf(file, "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n", rank, (size_t)node);
+
 
             fprintf(file, " label = \"%s\nleft: %p\nright: %p\"]; }\n", op_name_string[node->arg.op], node->left, node->right);
 

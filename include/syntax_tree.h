@@ -33,10 +33,13 @@ enum type_of_op
     END = 10,            // "end"
     SEMICOLON = 11,      // ';'
     END_OF_PROG = 12,    // '$'
-    OPERATOR = 13        //  ???
+    OPERATOR = 13,       //  <not terminal>
+    OP_MORE  = 14,       // '>'
+    OP_LESS  = 15,       // '<'
+    OP_EQUAL = 16        // '~'
 };
 
-#define NUMBER_OF_OPERATORS 14
+#define NUMBER_OF_OPERATORS 17
 
 extern const char* op_name_string[];
 
