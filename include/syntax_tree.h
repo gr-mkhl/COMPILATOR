@@ -36,10 +36,12 @@ enum type_of_op
     OPERATOR = 13,       //  <not terminal>
     OP_MORE  = 14,       // '>'
     OP_LESS  = 15,       // '<'
-    OP_EQUAL = 16        // '~'
+    OP_EQUAL = 16,       // '~'
+    OP_SQRT  = 17,       // "sqrt"
+    OP_OUT   = 18        // "print"
 };
 
-#define NUMBER_OF_OPERATORS 17
+#define NUMBER_OF_OPERATORS 19
 
 extern const char* op_name_string[];
 

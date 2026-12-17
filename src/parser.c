@@ -61,6 +61,13 @@ syntax_node_t* GetOperator( syntax_node_t* tokens_arr, size_t* pos )
         (*pos)++;
         val = GetIfOrWhile(tokens_arr, pos);
     }
+    else if (tokens_arr[*pos].node_type == OP &&
+        tokens_arr[*pos].arg.op == OP_OUT)
+    {
+        val = &tokens_arr[*pos];
+        (*pos)++;
+        val->right = GetComparison(tokens_arr, pos);
+    }
     else
         val = TryGetAssignment(tokens_arr, pos);
 
@@ -210,6 +217,12 @@ syntax_node_t* GetFactor( syntax_node_t* tokens_arr, size_t* pos )
         val = GetComparison(tokens_arr, pos);
         assert(tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == RB);
         (*pos)++;
+    }
+    else if (tokens_arr[*pos].node_type == OP && tokens_arr[*pos].arg.op == OP_SQRT)
+    {
+        val = &tokens_arr[*pos];
+        (*pos)++;
+        val->right = GetComparison(tokens_arr, pos);
     }
     else
     {

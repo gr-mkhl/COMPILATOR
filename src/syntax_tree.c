@@ -18,7 +18,9 @@ const char* op_name_string[] =
     [OPERATOR] = "OP",
     [OP_MORE]  = ">",
     [OP_LESS]  = "<",
-    [OP_EQUAL] = "~"
+    [OP_EQUAL] = "~",
+    [OP_SQRT]  = "sqrt",
+    [OP_OUT]   = "print"
 };
 
 

@@ -3,14 +3,16 @@ gr-mkhl language grammar (C-like language)
 ==================================================================================================
 
 GRAMMAR    ::= OPERATOR+ "finish"
-OPERATOR   ::= {IF | WHILE | ASSIGNMENT}
+OPERATOR   ::= { IF | WHILE | ASSIGNMENT | PRINT }
 IF         ::= "if" COMPARISON "begin" OPERATOR* "end"
 WHILE      ::= "while" COMPARISON "begin" OPERATOR* "end"
-COMPARISON ::= EXPRESSION {['>', '<', '~'] EXPRESSION}*
+PRINT      ::= "print" COMPARISON
+COMPARISON ::= EXPRESSION { ['>', '<', '~'] EXPRESSION }*
 ASSIGNMENT ::= VARIABLE '=' COMPARISON ';'
-EXPRESSION ::= TERM {['+', '-'] TERM}*
-TERM       ::= FACTOR {['*', '/'] FACTOR}*
-FACTOR     ::= '(' COMPARISON ')' | VARIABLE | NUMBER
+EXPRESSION ::= TERM { ['+', '-'] TERM }*
+TERM       ::= FACTOR { ['*', '/'] FACTOR }*
+FACTOR     ::= '(' COMPARISON ')' | VARIABLE | NUMBER | SQRT
+SQRT       ::= "sqrt" COMPARISON
 VARIABLE   ::= ['A' - 'Z' | 'a' - 'z' | '_']['A' - 'Z' | 'a' - 'z' | '_' | '0' - '9']*  \\max len 20
 NUMBER     ::= [0-9]+
 
