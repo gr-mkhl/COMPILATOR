@@ -174,6 +174,7 @@ void TranslateNodeToAsm( syntax_node_t* node, size_t* next_label )
                     TranslateNodeToAsm(node->right, next_label);
                     ASM("SQRT\n");
                     break;
+                case OP_ABORT:
                 case END_OF_PROG:
                     ASM("HLT\n");
                     break;

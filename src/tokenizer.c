@@ -22,7 +22,7 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
         if (isspace(context.code_text[context.pos]))
             context.pos++;
         else if (CheckOpLetterKeyWords(&context))
-                continue;
+            continue;
         else if (IsAlphaOrUnderscore(context.code_text[context.pos]))
         {
             if (CheckVarName(&context))
@@ -45,7 +45,7 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
         }
         else
         {
-            fprintf(stderr, "LEXICAL_ERROR\n");
+            fprintf(stderr, "LEXICAL_ERROR: %s\n", &context.code_text[context.pos]);
             assert(0);
         }
     }

@@ -17,6 +17,14 @@ syntax_node_t* GetGrammar( syntax_node_t* tokens_arr, size_t* pos )
 {
     assert(tokens_arr);
 
+    if (tokens_arr[*pos].node_type == OP &&
+        tokens_arr[*pos].arg.op == OP_START)
+    {
+        (*pos)++;
+    }
+    else
+        SyntaxError(pos);
+
     size_t* grammar_pos = pos;
     syntax_node_t* val = _OP(GetOperator(tokens_arr, pos), NULL);
     if (val->left == NULL)
@@ -62,11 +70,32 @@ syntax_node_t* GetOperator( syntax_node_t* tokens_arr, size_t* pos )
         val = GetIfOrWhile(tokens_arr, pos);
     }
     else if (tokens_arr[*pos].node_type == OP &&
-        tokens_arr[*pos].arg.op == OP_OUT)
+        tokens_arr[*pos].arg.op == OP_ABORT)
+    {
+        val = &tokens_arr[*pos];
+        (*pos)++;
+        if (tokens_arr[*pos].node_type == OP &&
+            tokens_arr[*pos].arg.op == SEMICOLON)
+        {
+            (*pos)++;
+        }
+        else
+            SyntaxError(pos);
+    }
+    else if (tokens_arr[*pos].node_type == OP &&
+             tokens_arr[*pos].arg.op == OP_OUT)
     {
         val = &tokens_arr[*pos];
         (*pos)++;
         val->right = GetComparison(tokens_arr, pos);
+
+        if (tokens_arr[*pos].node_type == OP &&
+            tokens_arr[*pos].arg.op == SEMICOLON)
+        {
+            (*pos)++;
+        }
+        else
+        SyntaxError(pos);
     }
     else
         val = TryGetAssignment(tokens_arr, pos);

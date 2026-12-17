@@ -1,0 +1,40 @@
+start new game
+
+_snake1_ new length is 1\
+_snake2_ new length is 2\
+_snake3_ new length is 1\
+
+if _snake1_ as long as 0
+snake head
+    if _snake2_ as long as 0
+    snake head
+        GAME OVER\
+    snake tail
+    if _snake2_ not as long as 0
+    snake head
+        _res_snake_ new length is (0 - _snake3_) / _snake2_\
+        shhh _res_snake_\
+    snake tail
+snake tail
+if _snake1_ not as long as 0
+snake head
+    _disco_snake_ new length is _snake2_ * _snake2_ - 4 * _snake1_ * _snake3_\
+    if (_disco_snake_ shorter than 0)
+    snake head
+        GAME OVER\
+    snake tail
+    if _disco_snake_ as long as 0
+    snake head
+        _res_snake_ new length is (0 - _snake2_) / (2 * _snake1_)\
+        shhh _res_snake_\
+    snake tail
+    if _disco_snake_ longer than 0
+    snake head
+        _res_snake_ new length is ((0 - _snake2_) + sqrt(_disco_snake_)) / (2 * _snake1_)\
+        shhh _res_snake_\
+        _res_snake_ new length is ((0 - _snake2_) - sqrt(_disco_snake_)) / (2 * _snake1_)\
+        shhh _res_snake_\
+    snake tail
+snake tail
+
+finish game

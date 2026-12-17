@@ -8,12 +8,18 @@
 
 int main()
 {
+    STARTLOG()
 
     file_data_t input_file = {};
     ReadTextFromFileToBuffer("programm.txt", &input_file);
 
 
     tokens_t code_tokens = TokenizeCodeText(input_file.buffer, (size_t)input_file.text_size);
+
+    for (size_t i = 0; i < code_tokens.num_of_tokens; i++)
+    {
+        GraphDumpSyntaxTree(&code_tokens.tokens_arr[i]);
+    }
 
     syntax_node_t* root = SyntaxAnalyzer(&code_tokens);
 
@@ -25,5 +31,6 @@ int main()
     DestroySyntaxTokenTree(&code_tokens);
     DestroyFileDataStruct(&input_file);
 
+    ENDLOG()
     return 0;
 }
