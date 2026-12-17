@@ -30,15 +30,16 @@ tokens_t TokenizeCodeText( const char* code_text, const size_t text_len )
         }
         else if (isdigit(context.code_text[context.pos]))
         {
-            int number = 0;
 
-            while (isdigit(context.code_text[context.pos]) &&
-                   context.pos < context.buffer_size)
-            {
-                number = 10 * number + (context.code_text[context.pos++] - '0');
-            }
+            const char* begin_of_number = &context.code_text[context.pos];
+            char* end_of_number   = NULL;
+
+            double number = strtod(begin_of_number, &end_of_number);
+
             context.tokens_arr[context.current_token_id].node_type = CNST;
             context.tokens_arr[context.current_token_id].arg.cnst = number;
+
+            context.pos += (size_t)(end_of_number - begin_of_number);
             context.current_token_id++;
             continue;
         }

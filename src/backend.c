@@ -76,6 +76,24 @@ void TranslateNodeToAsm( syntax_node_t* node, size_t* next_label )
                     ASM(": if_not_%zu\n", current_label);
                     break;
                 }
+                case WHILE:
+                {
+                    size_t current_label = *next_label;
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    ASM("PUSH 0\n");
+                    ASM("JBE : while_false_%zu\n", current_label);
+                    ASM(": while_true_%zu\n", current_label);
+                    (*next_label)++;
+                    TranslateNodeToAsm(node->right, next_label);
+
+                    TranslateNodeToAsm(node->left, next_label);
+                    ASM("PUSH 0\n");
+                    ASM("JA : while_true_%zu\n", current_label);
+
+                    ASM(": while_false_%zu\n", current_label);
+                    break;
+                }
                 case OP_MORE:
                 {
                     size_t current_label = *next_label;
